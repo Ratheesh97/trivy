@@ -1,0 +1,21 @@
+trigger:
+- main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  imageName: 'trivy-demo-app'
+
+steps:
+- script: |
+    docker build -t $(imageName):$(Build.BuildId) .
+  displayName: 'Build Docker Image'
+
+- script: |
+    curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sh -s -- -b /usr/local/bin
+  displayName: 'Install Trivy'
+
+- script: |
+    trivy image --severity HIGH,CRITICAL --exit-code 1 $(imageName):$(Build.BuildId)
+  displayName: 'Run Trivy Vulnerability Scan'
